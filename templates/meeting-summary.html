@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Summarize Meeting</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form id="meeting-summary-form" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Meeting Title</label>
+                        <input type="text" class="form-control" name="meeting_title">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Audio File</label>
+                        <input type="file" class="form-control" name="audio_file" accept="audio/*" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email Recipients (comma-separated)</label>
+                        <input type="text" class="form-control" name="recipients">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">Generate Summary</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4" id="summary-result" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div id="summary-content"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('meeting-summary-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    
+    const response = await fetch('/api/summarize-meeting', {
+        method: 'POST',
+        body: formData
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+        document.getElementById('summary-content').textContent = result.summary.summary_content;
+        document.getElementById('summary-result').style.display = 'block';
+    } else {
+        alert('Error: ' + result.error);
+    }
+});
+</script>
+{% endblock %}

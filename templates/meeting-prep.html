@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Prepare for Meeting</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form id="meeting-prep-form">
+                    <div class="mb-3">
+                        <label class="form-label">Meeting Title</label>
+                        <input type="text" class="form-control" name="meeting-title" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Attendees (comma-separated)</label>
+                        <textarea class="form-control" name="attendees" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Meeting Objective</label>
+                        <textarea class="form-control" name="meeting-objective" rows="3"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Generate Briefing</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4" id="briefing-result" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div id="briefing-content"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('meeting-prep-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const meetingDetails = {
+        title: formData.get('meeting-title'),
+        attendees: formData.get('attendees').split(',').map(a => a.trim()),
+        objective: formData.get('meeting-objective')
+    };
+    
+    const response = await fetch('/api/prepare-meeting', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ meeting_details: meetingDetails })
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+        document.getElementById('briefing-content').textContent = result.briefing.briefing_content;
+        document.getElementById('briefing-result').style.display = 'block';
+    } else {
+        alert('Error: ' + result.error);
+    }
+});
+</script>
+{% endblock %}
